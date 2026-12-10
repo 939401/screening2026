@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YOUNG K, WONPIL — Word Search Puzzles (pencil sound)</title>
+<meta name="claude:search" content="The Young K, Wonpil word search poster rebuilt as a live HTML page with real text set in DIN 2014. Hovering or tapping the 20 by 20 letter grid keeps the answer words black and fades the other letters. Includes the word list and a small answer key with red strike lines; stacks into one column on phones.">
+<link rel="stylesheet" href="https://use.typekit.net/wiw8fde.css">
+<style>
+/* Layout coordinates are measured from the original poster (3508 x 4961 px).
+   1 poster px = var(--u). Font: DIN 2014 via Adobe Fonts web project. */
+:root{--paper:#e3e5e5;--ink:#111;--red:#d31e3d}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);color:var(--ink)}
+/* paper fills the whole window; at poster width it maps 1:1 onto the poster */
+body{min-height:100vh;background:var(--paper) url("paper.jpg") center top/cover no-repeat;background-image:image-set(url("paper.webp") type("image/webp"),url("paper.jpg") type("image/jpeg"));background-size:cover}
+body{font-family:"din-2014","DIN 2014","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.poster{position:relative;width:min(100vw,1240px);aspect-ratio:3508/4961;margin:0 auto;container-type:inline-size;--u:calc(100cqw / 3508)}
+.poster>*,.foot>*,.foot-a>*{position:absolute}
+.t{line-height:1;text-box:trim-both cap alphabetic;white-space:nowrap}
+.ctr{left:50%;transform:translateX(-50%);text-align:center}
+
+h1{top:calc(590*var(--u));font-size:calc(246*var(--u));font-weight:800}
+h2{top:calc(926*var(--u));font-size:calc(104*var(--u));font-weight:700}
+.rules{top:calc(1083*var(--u));font-size:calc(43*var(--u));font-weight:300;display:flex;flex-direction:column;align-items:center;gap:calc(29*var(--u))}
+.rules span{display:block}
+
+.grid{left:calc(var(--l)*var(--u));top:calc(var(--t)*var(--u));width:calc(var(--w)*var(--u));aspect-ratio:var(--w)/var(--h);container-type:inline-size;user-select:none;-webkit-user-select:none}
+.grid span{position:absolute;left:var(--x);top:var(--y);transform:translateX(-50%);font-size:calc(var(--fs) * 100cqw / var(--w));font-weight:400;line-height:1;text-box:trim-both cap alphabetic;transition:opacity .35s ease}
+/* Main puzzle: pick letters to build words */
+.main{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.main svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.main line{stroke-linecap:round;stroke-width:86}
+.main .cur{stroke:var(--ink);stroke-opacity:.12}
+.main circle.cur{stroke:none;fill:var(--ink);fill-opacity:.12}
+.main .done-l{stroke:#e93361;stroke-opacity:.3}
+.main .done-r{stroke:#0084c1;stroke-opacity:.12;transition:stroke-opacity .6s ease}
+.main.complete .done-r{stroke-opacity:.1}
+.main.complete .n{opacity:.07;transition:opacity .6s ease}
+.main.complete .r{opacity:.5;transition:opacity .6s ease}
+.main span.shake{animation:shk .3s}
+.main line.shake,.main circle.shake{animation:shk-svg .3s}
+@keyframes shk{25%{transform:translateX(calc(-50% - 4px))}75%{transform:translateX(calc(-50% + 4px))}}
+@keyframes shk-svg{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.words li{position:relative;width:max-content;isolation:isolate}
+.words li::after{content:"";position:absolute;left:-.12em;right:-.12em;top:25%;bottom:25%;z-index:-1;background:#e93361;opacity:.6;border-radius:.1em;transform:scaleX(0);transform-origin:left center;transition:transform .35s ease}
+.words li.found::after{transform:scaleX(1)}
+.words li.found{cursor:pointer}
+.w2 li::after{background:#0084c1}
+/* Answer key: hover reveals answers + red lines */
+.answer{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.answer line{opacity:0;transition:opacity .35s ease}
+@media (hover:hover){.answer:hover .n{opacity:.15}.answer:hover line{opacity:1}}
+.answer.on .n{opacity:.15}.answer.on line{opacity:1}
+
+.label{top:calc(3905*var(--u));font-size:calc(69*var(--u));font-weight:300;font-style:italic}
+.wl{left:calc(733*var(--u))}
+.al{left:calc(1704*var(--u))}
+.words{top:calc(4023*var(--u));list-style:none;font-size:calc(51*var(--u));font-weight:300;display:flex;flex-direction:column;gap:calc(41*var(--u))}
+.words li{line-height:1;text-box:trim-both cap alphabetic}
+.w1{left:calc(733*var(--u))}
+.w2{left:calc(1119*var(--u))}
+.answer svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.answer line{stroke-width:15;stroke-linecap:round}
+.answer .kl{stroke:#ea395f}
+.answer .kr{stroke:#149ac9}
+
+/* Mobile: same elements, stacked */
+@media (max-width:640px){
+  .poster{aspect-ratio:auto;min-height:100svh;width:100%;padding:56px 5vw 64px;display:flex;flex-direction:column;align-items:center;--u:1px}
+  .poster>*,.foot>*,.foot-a>*{position:static;transform:none}
+  h1{font-size:10vw;margin-bottom:6.5vw}
+  h2{font-size:5vw;margin-bottom:4.5vw}
+  .rules{font-size:max(12px,2.9vw);gap:2vw;white-space:normal;text-align:center}
+  .rules span{white-space:normal}
+  .poster>.grid{position:relative;left:auto;top:auto}
+  .main{width:100%;margin-top:10vw}
+  .foot{display:grid;grid-template-columns:auto auto;column-gap:10vw;row-gap:5vw;justify-content:center;width:100%;margin-top:12vw}
+  .label{font-size:5vw}
+  .words{font-size:max(13px,3.8vw);gap:3vw}
+  .answer{width:78%;margin-top:6vw}
+  .foot-a{margin-top:10vw}
+}
+@media (min-width:641px){.foot,.foot-a{display:contents}}
+
+/* How-to-play popup */
+.howto{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;display:grid;place-items:center;color:var(--ink)}
+.howto:not([open]){display:none}
+.howto::backdrop{background:rgb(226 227 227/.5);backdrop-filter:blur(3px)}
+.card{position:relative;width:min(580px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:117px 52px 62px;background:rgb(241 242 241/.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:20px;outline:none;box-shadow:0 2px 6px rgb(0 0 0/.04),0 18px 40px -16px rgb(0 0 0/.16),0 40px 90px -30px rgb(0 0 0/.22)}
+.card h3{font-weight:800;font-size:34px;line-height:1;margin-bottom:8px}
+/* S-Core Dream (에스코어 드림) — free for web embedding and redistribution, files unmodified. 이 페이지에는 에스코어가 제공한 에스코어 드림 폰트가 적용되어 있습니다. */
+@font-face{font-family:"S-Core Dream";src:url("fonts/S-CoreDream-3Light.woff") format("woff");font-weight:300 400;font-display:swap}
+@font-face{font-family:"S-Core Dream";src:url("fonts/S-CoreDream-4Regular.woff") format("woff");font-weight:500 600;font-display:swap}
+@font-face{font-family:"S-Core Dream";src:url("fonts/S-CoreDream-5Medium.woff") format("woff");font-weight:700 900;font-display:swap}
+.t-ko{font-family:"din-2014","S-Core Dream","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+.t-ko li b{font-weight:500}
+.t-ko .sub{font-weight:400}
+.t-ko li{font-weight:400}
+.t-ko li>span>b:first-child{margin-right:.35em}
+.lang{display:inline-flex;gap:8px;margin-bottom:26px}
+.lang button{all:unset;cursor:pointer;min-width:52px;height:30px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:999px;transition:background .2s,color .2s;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.08em}
+.lang button[aria-pressed=true]{background:var(--ink);color:#f1f2f1}
+.lang button[aria-pressed=false]:hover{background:rgb(0 0 0/.06)}
+.howto::backdrop{transition:opacity .45s ease}
+/* see-through scrollbars */
+html{scrollbar-width:thin;scrollbar-color:rgb(0 0 0/.22) transparent}
+.card{scrollbar-width:thin;scrollbar-color:rgb(0 0 0/.08) transparent}
+::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgb(0 0 0/.2);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgb(0 0 0/.35);background-clip:padding-box}
+.card::-webkit-scrollbar-thumb{background:rgb(0 0 0/.08);background-clip:padding-box}
+.card::-webkit-scrollbar-thumb:hover{background:rgb(0 0 0/.16);background-clip:padding-box}
+.howto.closing::backdrop{opacity:0}
+.lang button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.card .sub{font-weight:300;font-size:15px;color:#555;margin-bottom:34px}
+.card ol{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:30px}
+.card li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:4px 12px;font-weight:300;font-size:15.5px;line-height:1.5}
+.card li::before{content:counter(s);font-weight:700;font-size:15px;width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;line-height:1;margin-top:-1px}
+.card li b{font-weight:700}
+.pill{display:inline-block;width:2.4em;height:.95em;border-radius:1em;vertical-align:-.12em;margin:0 .15em}
+.start{all:unset;cursor:pointer;display:block;margin:52px auto 0;padding:0 40px;min-height:48px;line-height:48px;border-radius:999px;background:var(--ink);color:#f1f2f1;font-weight:700;font-size:16px;letter-spacing:.12em;text-align:center}
+.start:hover{background:#333}
+.start:focus-visible,.x:focus-visible,.help:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.x{all:unset;cursor:pointer;position:absolute;top:39px;right:34px;width:44px;height:44px;display:grid;place-items:center;font-size:21px;font-weight:300;line-height:1}
+.help{all:unset;cursor:pointer;position:fixed;top:16px;right:16px;z-index:5;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:19px;background:rgb(241 242 241/.8);box-shadow:0 2px 10px -2px rgb(0 0 0/.18)}
+.help:hover{background:var(--ink);color:#f1f2f1}
+@media (max-width:640px){.card{padding:72px 24px 40px}.card ol{gap:24px}.start{margin-top:40px}.x{top:20px;right:12px}.card h3{font-size:28px}.card li{font-size:14.5px;grid-template-columns:30px 1fr}.help{top:10px;right:10px}}
+</style>
+</head>
+<body>
+<button class="help" id="help" type="button" aria-label="How to play">?</button>
+<dialog class="howto" id="howto" aria-labelledby="howto-title">
+  <div class="card" tabindex="-1" autofocus>
+    <button class="x" id="howto-x" type="button" aria-label="Close">&times;</button>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="ko" aria-pressed="true">KO</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <div class="t-en" lang="en" hidden>
+      <h3 id="howto-title">How to Play</h3>
+      <p class="sub">Find all 12 words from the Word List hidden in the puzzle.</p>
+      <ol>
+        <li><span><b>Select letters.</b> Drag across the letters, or tap them one by one. Words run horizontally, vertically or diagonally, and can be picked forwards or backwards.</span></li>
+        <li><span><b>Keep going.</b> Let go mid-word and drag on from the last letter to continue. Drag back to shorten. Tap the last letter to remove it.</span></li>
+        <li><span><b>Clear.</b> Tap any empty space or press <b>Esc</b> to clear your selection.</span></li>
+        <li><span><b>Check.</b> A correct word stays marked <span class="pill" style="background:rgb(233 51 97/.3)"></span><span class="pill" style="background:rgb(0 132 193/.12)"></span> and is highlighted in the Word List. A wrong word shakes. Click a found word in the Word List to undo it.</span></li>
+        <li><span><b>Stuck?</b> Hover over the Answer key (tap it on mobile) to reveal the answers.</span></li>
+      </ol>
+    </div>
+    <div class="t-ko" lang="ko">
+      <h3 id="howto-title-ko">이용 방법</h3>
+      <p class="sub">퍼즐 속에 숨은 Word List의 단어 12개를 모두 찾아보세요.</p>
+      <ol>
+        <li><span><b>글자 선택</b> 글자를 드래그하거나 하나씩 눌러 선택해요. 단어는 가로, 세로, 대각선으로 놓여 있고 정방향과 역방향 모두 선택할 수 있어요.</span></li>
+        <li><span><b>이어서 선택</b> 중간에 손을 떼도 마지막 글자에서 다시 드래그하면 이어져요. 되돌아 드래그하면 선택이 줄어들고, 마지막 글자를 누르면 그 글자가 취소돼요.</span></li>
+        <li><span><b>선택 해제</b> 빈 공간을 누르거나 <b>Esc</b> 키를 누르면 선택이 모두 지워져요.</span></li>
+        <li><span><b>정답 확인</b> 맞힌 단어는 <span class="pill" style="background:rgb(233 51 97/.3)"></span><span class="pill" style="background:rgb(0 132 193/.12)"></span> 색으로 표시되고 Word List에 형광펜이 칠해져요. 틀리면 글자가 흔들려요. Word List에서 맞힌 단어를 누르면 해제돼요.</span></li>
+        <li><span><b>막힐 때</b> 아래 Answer 정답지에 마우스를 올리면(모바일은 탭) 정답이 보여요.</span></li>
+      </ol>
+    </div>
+    <button class="start" id="howto-start" type="button">START</button>
+  </div>
+</dialog>
+<main class="poster">
+  <h1 class="t ctr">YOUNG K, WONPIL</h1>
+  <h2 class="t ctr">Word Search Puzzles</h2>
+  <p class="rules ctr">
+    <span class="t">Find all the words in the list and circle them.</span>
+    <span class="t">Words can be placed horizontally, vertically, or diagonally, but they cannot be placed upside down.</span>
+    <span class="t">Ignore any spaces or special characters.</span>
+  </p>
+
+  <div class="grid main" id="grid" style="--l:658.5;--t:1390.5;--w:2185.5;--h:2300.5;--fs:84" aria-label="Word search puzzle"><svg viewBox="0 0 2185.5 2300.5" preserveAspectRatio="none" id="marks"></svg><span class="n" style="--x:2.608%;--y:1.195%">T</span><span class="n" style="--x:7.824%;--y:1.195%">W</span><span class="n" style="--x:12.995%;--y:1.195%">S</span><span class="n" style="--x:17.685%;--y:1.195%">T</span><span class="n" style="--x:22.924%;--y:1.195%">W</span><span class="n" style="--x:27.98%;--y:1.195%">L</span><span class="n" style="--x:33.036%;--y:1.195%">O</span><span class="n" style="--x:38.252%;--y:1.195%">I</span><span class="n" style="--x:43.468%;--y:1.195%">A</span><span class="n" style="--x:48.593%;--y:1.195%">L</span><span class="n" style="--x:53.283%;--y:1.195%">N</span><span class="n" style="--x:58.042%;--y:1.195%">P</span><span class="a r" style="--x:62.777%;--y:1.195%">B</span><span class="n" style="--x:67.467%;--y:1.195%">A</span><span class="n" style="--x:72.157%;--y:1.195%">E</span><span class="n" style="--x:76.87%;--y:1.195%">R</span><span class="n" style="--x:82.041%;--y:1.195%">N</span><span class="n" style="--x:87.714%;--y:1.195%">T</span><span class="n" style="--x:92.931%;--y:1.195%">E</span><span class="n" style="--x:97.644%;--y:1.195%">O</span><span class="n" style="--x:2.608%;--y:6.151%">C</span><span class="n" style="--x:7.824%;--y:6.151%">L</span><span class="n" style="--x:12.995%;--y:6.151%">S</span><span class="n" style="--x:17.685%;--y:6.151%">G</span><span class="n" style="--x:22.924%;--y:6.151%">J</span><span class="n" style="--x:27.98%;--y:6.151%">L</span><span class="n" style="--x:33.036%;--y:6.151%">F</span><span class="n" style="--x:38.252%;--y:6.151%">S</span><span class="n" style="--x:43.468%;--y:6.151%">T</span><span class="n" style="--x:48.593%;--y:6.151%">C</span><span class="n" style="--x:53.283%;--y:6.151%">R</span><span class="n" style="--x:58.042%;--y:6.151%">R</span><span class="n" style="--x:62.777%;--y:6.151%">U</span><span class="a r" style="--x:67.467%;--y:6.151%">A</span><span class="n" style="--x:72.157%;--y:6.151%">Y</span><span class="n" style="--x:76.87%;--y:6.151%">T</span><span class="n" style="--x:82.041%;--y:6.151%">R</span><span class="n" style="--x:87.714%;--y:6.151%">L</span><span class="n" style="--x:92.931%;--y:6.151%">T</span><span class="n" style="--x:97.644%;--y:6.151%">E</span><span class="n" style="--x:2.608%;--y:11.106%">C</span><span class="n" style="--x:7.824%;--y:11.106%">K</span><span class="a r" style="--x:12.995%;--y:11.106%">D</span><span class="a r" style="--x:17.685%;--y:11.106%">A</span><span class="a r" style="--x:22.924%;--y:11.106%">Y</span><span class="a r" style="--x:27.98%;--y:11.106%">S</span><span class="a r" style="--x:33.036%;--y:11.106%">I</span><span class="a r" style="--x:38.252%;--y:11.106%">X</span><span class="n" style="--x:43.468%;--y:11.106%">D</span><span class="n" style="--x:48.593%;--y:11.106%">E</span><span class="n" style="--x:53.283%;--y:11.106%">D</span><span class="n" style="--x:58.042%;--y:11.106%">B</span><span class="n" style="--x:62.777%;--y:11.106%">E</span><span class="n" style="--x:67.467%;--y:11.106%">Z</span><span class="a r" style="--x:72.157%;--y:11.106%">S</span><span class="n" style="--x:76.87%;--y:11.106%">T</span><span class="n" style="--x:82.041%;--y:11.106%">T</span><span class="n" style="--x:87.714%;--y:11.106%">L</span><span class="n" style="--x:92.931%;--y:11.106%">N</span><span class="n" style="--x:97.644%;--y:11.106%">I</span><span class="n" style="--x:2.608%;--y:16.105%">S</span><span class="n" style="--x:7.824%;--y:16.105%">E</span><span class="n" style="--x:12.995%;--y:16.105%">S</span><span class="n" style="--x:17.685%;--y:16.105%">I</span><span class="n" style="--x:22.924%;--y:16.105%">A</span><span class="n" style="--x:27.98%;--y:16.105%">F</span><span class="n" style="--x:33.036%;--y:16.105%">W</span><span class="n" style="--x:38.252%;--y:16.105%">H</span><span class="n" style="--x:43.468%;--y:16.105%">I</span><span class="a" style="--x:48.593%;--y:16.105%">Y</span><span class="n" style="--x:53.283%;--y:16.105%">K</span><span class="n" style="--x:58.042%;--y:16.105%">B</span><span class="n" style="--x:62.777%;--y:16.105%">S</span><span class="n" style="--x:67.467%;--y:16.105%">Z</span><span class="n" style="--x:72.157%;--y:16.105%">U</span><span class="a r" style="--x:76.87%;--y:16.105%">E</span><span class="n" style="--x:82.041%;--y:16.105%">Y</span><span class="n" style="--x:87.714%;--y:16.105%">M</span><span class="n" style="--x:92.931%;--y:16.105%">G</span><span class="n" style="--x:97.644%;--y:16.105%">B</span><span class="n" style="--x:2.608%;--y:21.061%">D</span><span class="n" style="--x:7.824%;--y:21.061%">T</span><span class="n" style="--x:12.995%;--y:21.061%">H</span><span class="n" style="--x:17.685%;--y:21.061%">H</span><span class="n" style="--x:22.924%;--y:21.061%">O</span><span class="n" style="--x:27.98%;--y:21.061%">L</span><span class="n" style="--x:33.036%;--y:21.061%">R</span><span class="n" style="--x:38.252%;--y:21.061%">S</span><span class="a" style="--x:43.468%;--y:21.061%">W</span><span class="a" style="--x:48.593%;--y:21.061%">O</span><span class="a" style="--x:53.283%;--y:21.061%">N</span><span class="a" style="--x:58.042%;--y:21.061%">P</span><span class="a" style="--x:62.777%;--y:21.061%">I</span><span class="a" style="--x:67.467%;--y:21.061%">L</span><span class="n" style="--x:72.157%;--y:21.061%">U</span><span class="n" style="--x:76.87%;--y:21.061%">I</span><span class="n" style="--x:82.041%;--y:21.061%">B</span><span class="n" style="--x:87.714%;--y:21.061%">Q</span><span class="n" style="--x:92.931%;--y:21.061%">T</span><span class="n" style="--x:97.644%;--y:21.061%">T</span><span class="n" style="--x:2.608%;--y:26.103%">T</span><span class="a r" style="--x:7.824%;--y:26.103%">Y</span><span class="n" style="--x:12.995%;--y:26.103%">T</span><span class="n" style="--x:17.685%;--y:26.103%">V</span><span class="n" style="--x:22.924%;--y:26.103%">N</span><span class="n" style="--x:27.98%;--y:26.103%">L</span><span class="n" style="--x:33.036%;--y:26.103%">V</span><span class="n" style="--x:38.252%;--y:26.103%">J</span><span class="n" style="--x:43.468%;--y:26.103%">Z</span><span class="a" style="--x:48.593%;--y:26.103%">U</span><span class="n" style="--x:53.283%;--y:26.103%">V</span><span class="n" style="--x:58.042%;--y:26.103%">H</span><span class="n" style="--x:62.777%;--y:26.103%">E</span><span class="n" style="--x:67.467%;--y:26.103%">E</span><span class="n" style="--x:72.157%;--y:26.103%">J</span><span class="n" style="--x:76.87%;--y:26.103%">N</span><span class="a" style="--x:82.041%;--y:26.103%">S</span><span class="n" style="--x:87.714%;--y:26.103%">E</span><span class="n" style="--x:92.931%;--y:26.103%">G</span><span class="n" style="--x:97.644%;--y:26.103%">R</span><span class="n" style="--x:2.608%;--y:31.058%">D</span><span class="n" style="--x:7.824%;--y:31.058%">T</span><span class="a r" style="--x:12.995%;--y:31.058%">O</span><span class="n" style="--x:17.685%;--y:31.058%">U</span><span class="n" style="--x:22.924%;--y:31.058%">N</span><span class="n" style="--x:27.98%;--y:31.058%">R</span><span class="n" style="--x:33.036%;--y:31.058%">N</span><span class="n" style="--x:38.252%;--y:31.058%">R</span><span class="n" style="--x:43.468%;--y:31.058%">E</span><span class="a" style="--x:48.593%;--y:31.058%">N</span><span class="n" style="--x:53.283%;--y:31.058%">M</span><span class="n" style="--x:58.042%;--y:31.058%">L</span><span class="n" style="--x:62.777%;--y:31.058%">M</span><span class="n" style="--x:67.467%;--y:31.058%">Q</span><span class="n" style="--x:72.157%;--y:31.058%">C</span><span class="n" style="--x:76.87%;--y:31.058%">P</span><span class="a" style="--x:82.041%;--y:31.058%">C</span><span class="n" style="--x:87.714%;--y:31.058%">W</span><span class="n" style="--x:92.931%;--y:31.058%">P</span><span class="n" style="--x:97.644%;--y:31.058%">T</span><span class="n" style="--x:2.608%;--y:36.101%">T</span><span class="n" style="--x:7.824%;--y:36.101%">O</span><span class="n" style="--x:12.995%;--y:36.101%">Q</span><span class="a r" style="--x:17.685%;--y:36.101%">U</span><span class="n" style="--x:22.924%;--y:36.101%">V</span><span class="n" style="--x:27.98%;--y:36.101%">E</span><span class="n" style="--x:33.036%;--y:36.101%">W</span><span class="n" style="--x:38.252%;--y:36.101%">I</span><span class="n" style="--x:43.468%;--y:36.101%">P</span><span class="a" style="--x:48.593%;--y:36.101%">G</span><span class="n" style="--x:53.283%;--y:36.101%">N</span><span class="n" style="--x:58.042%;--y:36.101%">D</span><span class="n" style="--x:62.777%;--y:36.101%">N</span><span class="n" style="--x:67.467%;--y:36.101%">L</span><span class="n" style="--x:72.157%;--y:36.101%">C</span><span class="n" style="--x:76.87%;--y:36.101%">Y</span><span class="a" style="--x:82.041%;--y:36.101%">R</span><span class="n" style="--x:87.714%;--y:36.101%">V</span><span class="n" style="--x:92.931%;--y:36.101%">P</span><span class="n" style="--x:97.644%;--y:36.101%">D</span><span class="n" style="--x:2.608%;--y:41.187%">U</span><span class="n" style="--x:7.824%;--y:41.187%">Q</span><span class="n" style="--x:12.995%;--y:41.187%">I</span><span class="n" style="--x:17.685%;--y:41.187%">E</span><span class="a r" style="--x:22.924%;--y:41.187%">N</span><span class="n" style="--x:27.98%;--y:41.187%">B</span><span class="n" style="--x:33.036%;--y:41.187%">R</span><span class="n" style="--x:38.252%;--y:41.187%">H</span><span class="n" style="--x:43.468%;--y:41.187%">E</span><span class="a" style="--x:48.593%;--y:41.187%">K</span><span class="n" style="--x:53.283%;--y:41.187%">H</span><span class="n" style="--x:58.042%;--y:41.187%">R</span><span class="n" style="--x:62.777%;--y:41.187%">B</span><span class="n" style="--x:67.467%;--y:41.187%">R</span><span class="n" style="--x:72.157%;--y:41.187%">M</span><span class="n" style="--x:76.87%;--y:41.187%">I</span><span class="a" style="--x:82.041%;--y:41.187%">E</span><span class="n" style="--x:87.714%;--y:41.187%">B</span><span class="n" style="--x:92.931%;--y:41.187%">E</span><span class="n" style="--x:97.644%;--y:41.187%">A</span><span class="n" style="--x:2.608%;--y:46.229%">A</span><span class="n" style="--x:7.824%;--y:46.229%">A</span><span class="n" style="--x:12.995%;--y:46.229%">O</span><span class="n" style="--x:17.685%;--y:46.229%">P</span><span class="n" style="--x:22.924%;--y:46.229%">R</span><span class="a r" style="--x:27.98%;--y:46.229%">G</span><span class="n" style="--x:33.036%;--y:46.229%">E</span><span class="n" style="--x:38.252%;--y:46.229%">X</span><span class="n" style="--x:43.468%;--y:46.229%">J</span><span class="n" style="--x:48.593%;--y:46.229%">I</span><span class="n" style="--x:53.283%;--y:46.229%">E</span><span class="n" style="--x:58.042%;--y:46.229%">G</span><span class="n" style="--x:62.777%;--y:46.229%">E</span><span class="n" style="--x:67.467%;--y:46.229%">F</span><span class="n" style="--x:72.157%;--y:46.229%">R</span><span class="n" style="--x:76.87%;--y:46.229%">H</span><span class="a" style="--x:82.041%;--y:46.229%">E</span><span class="n" style="--x:87.714%;--y:46.229%">D</span><span class="n" style="--x:92.931%;--y:46.229%">M</span><span class="n" style="--x:97.644%;--y:46.229%">O</span><span class="n" style="--x:2.608%;--y:51.185%">O</span><span class="n" style="--x:7.824%;--y:51.185%">I</span><span class="n" style="--x:12.995%;--y:51.185%">Z</span><span class="a" style="--x:17.685%;--y:51.185%">D</span><span class="a" style="--x:22.924%;--y:51.185%">E</span><span class="a" style="--x:27.98%;--y:51.185%">C</span><span class="a" style="--x:33.036%;--y:51.185%">E</span><span class="a" style="--x:38.252%;--y:51.185%">M</span><span class="a" style="--x:43.468%;--y:51.185%">B</span><span class="a" style="--x:48.593%;--y:51.185%">E</span><span class="a" style="--x:53.283%;--y:51.185%">R</span><span class="n" style="--x:58.042%;--y:51.185%">Z</span><span class="a" style="--x:62.777%;--y:51.185%">O</span><span class="a" style="--x:67.467%;--y:51.185%">N</span><span class="a" style="--x:72.157%;--y:51.185%">L</span><span class="a" style="--x:76.87%;--y:51.185%">I</span><span class="a" style="--x:82.041%;--y:51.185%">N</span><span class="a" style="--x:87.714%;--y:51.185%">E</span><span class="n" style="--x:92.931%;--y:51.185%">X</span><span class="n" style="--x:97.644%;--y:51.185%">A</span><span class="n" style="--x:2.608%;--y:56.14%">E</span><span class="n" style="--x:7.824%;--y:56.14%">E</span><span class="n" style="--x:12.995%;--y:56.14%">E</span><span class="n" style="--x:17.685%;--y:56.14%">U</span><span class="n" style="--x:22.924%;--y:56.14%">Y</span><span class="n" style="--x:27.98%;--y:56.14%">U</span><span class="n" style="--x:33.036%;--y:56.14%">I</span><span class="a r" style="--x:38.252%;--y:56.14%">S</span><span class="n" style="--x:43.468%;--y:56.14%">Q</span><span class="n" style="--x:48.593%;--y:56.14%">K</span><span class="n" style="--x:53.283%;--y:56.14%">C</span><span class="n" style="--x:58.042%;--y:56.14%">V</span><span class="n" style="--x:62.777%;--y:56.14%">X</span><span class="n" style="--x:67.467%;--y:56.14%">Q</span><span class="n" style="--x:72.157%;--y:56.14%">U</span><span class="n" style="--x:76.87%;--y:56.14%">Q</span><span class="a" style="--x:82.041%;--y:56.14%">I</span><span class="n" style="--x:87.714%;--y:56.14%">H</span><span class="n" style="--x:92.931%;--y:56.14%">R</span><span class="n" style="--x:97.644%;--y:56.14%">C</span><span class="n" style="--x:2.608%;--y:61.182%">S</span><span class="n" style="--x:7.824%;--y:61.182%">V</span><span class="a r" style="--x:12.995%;--y:61.182%">U</span><span class="n" style="--x:17.685%;--y:61.182%">T</span><span class="n" style="--x:22.924%;--y:61.182%">M</span><span class="n" style="--x:27.98%;--y:61.182%">I</span><span class="n" style="--x:33.036%;--y:61.182%">E</span><span class="n" style="--x:38.252%;--y:61.182%">C</span><span class="a r" style="--x:43.468%;--y:61.182%">T</span><span class="n" style="--x:48.593%;--y:61.182%">J</span><span class="n" style="--x:53.283%;--y:61.182%">I</span><span class="a" style="--x:58.042%;--y:61.182%">S</span><span class="n" style="--x:62.777%;--y:61.182%">N</span><span class="n" style="--x:67.467%;--y:61.182%">L</span><span class="n" style="--x:72.157%;--y:61.182%">A</span><span class="n" style="--x:76.87%;--y:61.182%">U</span><span class="a" style="--x:82.041%;--y:61.182%">N</span><span class="n" style="--x:87.714%;--y:61.182%">H</span><span class="n" style="--x:92.931%;--y:61.182%">O</span><span class="n" style="--x:97.644%;--y:61.182%">L</span><span class="n" style="--x:2.608%;--y:66.181%">M</span><span class="n" style="--x:7.824%;--y:66.181%">T</span><span class="n" style="--x:12.995%;--y:66.181%">P</span><span class="a r" style="--x:17.685%;--y:66.181%">N</span><span class="n" style="--x:22.924%;--y:66.181%">T</span><span class="n" style="--x:27.98%;--y:66.181%">G</span><span class="n" style="--x:33.036%;--y:66.181%">A</span><span class="n" style="--x:38.252%;--y:66.181%">A</span><span class="n" style="--x:43.468%;--y:66.181%">L</span><span class="n" style="--x:48.593%;--y:66.181%">J</span><span class="n" style="--x:53.283%;--y:66.181%">L</span><span class="a" style="--x:58.042%;--y:66.181%">E</span><span class="n" style="--x:62.777%;--y:66.181%">Q</span><span class="a r" style="--x:67.467%;--y:66.181%">P</span><span class="n" style="--x:72.157%;--y:66.181%">A</span><span class="n" style="--x:76.87%;--y:66.181%">K</span><span class="a" style="--x:82.041%;--y:66.181%">G</span><span class="n" style="--x:87.714%;--y:66.181%">C</span><span class="n" style="--x:92.931%;--y:66.181%">G</span><span class="n" style="--x:97.644%;--y:66.181%">S</span><span class="n" style="--x:2.608%;--y:71.224%">R</span><span class="n" style="--x:7.824%;--y:71.224%">C</span><span class="n" style="--x:12.995%;--y:71.224%">N</span><span class="n" style="--x:17.685%;--y:71.224%">J</span><span class="a r" style="--x:22.924%;--y:71.224%">P</span><span class="n" style="--x:27.98%;--y:71.224%">E</span><span class="n" style="--x:33.036%;--y:71.224%">Q</span><span class="n" style="--x:38.252%;--y:71.224%">O</span><span class="n" style="--x:43.468%;--y:71.224%">S</span><span class="n" style="--x:48.593%;--y:71.224%">C</span><span class="n" style="--x:53.283%;--y:71.224%">U</span><span class="a" style="--x:58.042%;--y:71.224%">V</span><span class="n" style="--x:62.777%;--y:71.224%">U</span><span class="n" style="--x:67.467%;--y:71.224%">I</span><span class="a r" style="--x:72.157%;--y:71.224%">I</span><span class="n" style="--x:76.87%;--y:71.224%">K</span><span class="n" style="--x:82.041%;--y:71.224%">Q</span><span class="n" style="--x:87.714%;--y:71.224%">N</span><span class="n" style="--x:92.931%;--y:71.224%">D</span><span class="n" style="--x:97.644%;--y:71.224%">O</span><span class="n" style="--x:2.608%;--y:76.266%">M</span><span class="n" style="--x:7.824%;--y:76.266%">Z</span><span class="n" style="--x:12.995%;--y:76.266%">A</span><span class="n" style="--x:17.685%;--y:76.266%">N</span><span class="n" style="--x:22.924%;--y:76.266%">B</span><span class="a r" style="--x:27.98%;--y:76.266%">I</span><span class="n" style="--x:33.036%;--y:76.266%">H</span><span class="n" style="--x:38.252%;--y:76.266%">I</span><span class="n" style="--x:43.468%;--y:76.266%">Y</span><span class="n" style="--x:48.593%;--y:76.266%">O</span><span class="n" style="--x:53.283%;--y:76.266%">I</span><span class="a" style="--x:58.042%;--y:76.266%">E</span><span class="n" style="--x:62.777%;--y:76.266%">F</span><span class="n" style="--x:67.467%;--y:76.266%">I</span><span class="n" style="--x:72.157%;--y:76.266%">I</span><span class="a r" style="--x:76.87%;--y:76.266%">A</span><span class="n" style="--x:82.041%;--y:76.266%">Z</span><span class="n" style="--x:87.714%;--y:76.266%">V</span><span class="n" style="--x:92.931%;--y:76.266%">D</span><span class="n" style="--x:97.644%;--y:76.266%">O</span><span class="n" style="--x:2.608%;--y:81.221%">E</span><span class="n" style="--x:7.824%;--y:81.221%">S</span><span class="n" style="--x:12.995%;--y:81.221%">A</span><span class="n" style="--x:17.685%;--y:81.221%">K</span><span class="n" style="--x:22.924%;--y:81.221%">R</span><span class="n" style="--x:27.98%;--y:81.221%">B</span><span class="a r" style="--x:33.036%;--y:81.221%">L</span><span class="n" style="--x:38.252%;--y:81.221%">P</span><span class="n" style="--x:43.468%;--y:81.221%">X</span><span class="n" style="--x:48.593%;--y:81.221%">U</span><span class="n" style="--x:53.283%;--y:81.221%">Q</span><span class="a" style="--x:58.042%;--y:81.221%">N</span><span class="n" style="--x:62.777%;--y:81.221%">T</span><span class="n" style="--x:67.467%;--y:81.221%">E</span><span class="n" style="--x:72.157%;--y:81.221%">R</span><span class="n" style="--x:76.87%;--y:81.221%">Q</span><span class="a r" style="--x:82.041%;--y:81.221%">N</span><span class="n" style="--x:87.714%;--y:81.221%">X</span><span class="n" style="--x:92.931%;--y:81.221%">I</span><span class="n" style="--x:97.644%;--y:81.221%">O</span><span class="n" style="--x:2.608%;--y:86.264%">E</span><span class="n" style="--x:7.824%;--y:86.264%">A</span><span class="n" style="--x:12.995%;--y:86.264%">D</span><span class="n" style="--x:17.685%;--y:86.264%">N</span><span class="n" style="--x:22.924%;--y:86.264%">M</span><span class="n" style="--x:27.98%;--y:86.264%">N</span><span class="n" style="--x:33.036%;--y:86.264%">G</span><span class="a" style="--x:38.252%;--y:86.264%">T</span><span class="a" style="--x:43.468%;--y:86.264%">W</span><span class="a" style="--x:48.593%;--y:86.264%">E</span><span class="a" style="--x:53.283%;--y:86.264%">N</span><span class="a" style="--x:58.042%;--y:86.264%">T</span><span class="a" style="--x:62.777%;--y:86.264%">Y</span><span class="n" style="--x:67.467%;--y:86.264%">H</span><span class="n" style="--x:72.157%;--y:86.264%">G</span><span class="n" style="--x:76.87%;--y:86.264%">N</span><span class="n" style="--x:82.041%;--y:86.264%">D</span><span class="a r" style="--x:87.714%;--y:86.264%">O</span><span class="n" style="--x:92.931%;--y:86.264%">O</span><span class="n" style="--x:97.644%;--y:86.264%">S</span><span class="n" style="--x:2.608%;--y:91.263%">E</span><span class="n" style="--x:7.824%;--y:91.263%">A</span><span class="n" style="--x:12.995%;--y:91.263%">Z</span><span class="n" style="--x:17.685%;--y:91.263%">L</span><span class="n" style="--x:22.924%;--y:91.263%">P</span><span class="n" style="--x:27.98%;--y:91.263%">S</span><span class="n" style="--x:33.036%;--y:91.263%">Y</span><span class="n" style="--x:38.252%;--y:91.263%">E</span><span class="a r" style="--x:43.468%;--y:91.263%">E</span><span class="n" style="--x:48.593%;--y:91.263%">R</span><span class="n" style="--x:53.283%;--y:91.263%">N</span><span class="a" style="--x:58.042%;--y:91.263%">H</span><span class="n" style="--x:62.777%;--y:91.263%">H</span><span class="n" style="--x:67.467%;--y:91.263%">O</span><span class="n" style="--x:72.157%;--y:91.263%">S</span><span class="n" style="--x:76.87%;--y:91.263%">S</span><span class="n" style="--x:82.041%;--y:91.263%">D</span><span class="n" style="--x:87.714%;--y:91.263%">S</span><span class="n" style="--x:92.931%;--y:91.263%">F</span><span class="n" style="--x:97.644%;--y:91.263%">O</span><span class="n" style="--x:2.608%;--y:96.218%">A</span><span class="n" style="--x:7.824%;--y:96.218%">T</span><span class="n" style="--x:12.995%;--y:96.218%">F</span><span class="n" style="--x:17.685%;--y:96.218%">N</span><span class="n" style="--x:22.924%;--y:96.218%">T</span><span class="n" style="--x:27.98%;--y:96.218%">I</span><span class="n" style="--x:33.036%;--y:96.218%">O</span><span class="n" style="--x:38.252%;--y:96.218%">I</span><span class="n" style="--x:43.468%;--y:96.218%">G</span><span class="a r" style="--x:48.593%;--y:96.218%">D</span><span class="n" style="--x:53.283%;--y:96.218%">O</span><span class="n" style="--x:58.042%;--y:96.218%">I</span><span class="n" style="--x:62.777%;--y:96.218%">E</span><span class="n" style="--x:67.467%;--y:96.218%">S</span><span class="n" style="--x:72.157%;--y:96.218%">O</span><span class="n" style="--x:76.87%;--y:96.218%">G</span><span class="n" style="--x:82.041%;--y:96.218%">W</span><span class="n" style="--x:87.714%;--y:96.218%">C</span><span class="n" style="--x:92.931%;--y:96.218%">S</span><span class="n" style="--x:97.644%;--y:96.218%">O</span></div>
+
+  <div class="foot">
+    <p class="t label wl">Word List :</p>
+    <span></span>
+    <ul class="words w1"><li data-w="YOUNGK">YOUNGK</li><li data-w="WONPIL">WONPIL</li><li data-w="ONLINE">ONLINE</li><li data-w="SCREENING">SCREENING</li><li data-w="DECEMBER">DECEMBER</li><li data-w="TWENTY">TWENTY</li><li data-w="SEVENTH">SEVENTH</li></ul>
+    <ul class="words w2"><li data-w="DAYSIX">DAYSIX</li><li data-w="BASE">BASE</li><li data-w="PIANO">PIANO</li><li data-w="YOUNGEST">YOUNGEST</li><li data-w="UNPILTED">UNPILTED</li></ul>
+  </div>
+
+  <div class="foot-a">
+    <p class="t label al">Answer :</p>
+  </div>
+  <div class="grid answer" id="key" style="--l:2055.0;--t:3891.8;--w:727.8;--h:766.1;--fs:27.97" aria-hidden="true"><span class="n" style="--x:2.608%;--y:1.195%">T</span><span class="n" style="--x:7.824%;--y:1.195%">W</span><span class="n" style="--x:12.995%;--y:1.195%">S</span><span class="n" style="--x:17.685%;--y:1.195%">T</span><span class="n" style="--x:22.924%;--y:1.195%">W</span><span class="n" style="--x:27.98%;--y:1.195%">L</span><span class="n" style="--x:33.036%;--y:1.195%">O</span><span class="n" style="--x:38.252%;--y:1.195%">I</span><span class="n" style="--x:43.468%;--y:1.195%">A</span><span class="n" style="--x:48.593%;--y:1.195%">L</span><span class="n" style="--x:53.283%;--y:1.195%">N</span><span class="n" style="--x:58.042%;--y:1.195%">P</span><span class="a" style="--x:62.777%;--y:1.195%">B</span><span class="n" style="--x:67.467%;--y:1.195%">A</span><span class="n" style="--x:72.157%;--y:1.195%">E</span><span class="n" style="--x:76.87%;--y:1.195%">R</span><span class="n" style="--x:82.041%;--y:1.195%">N</span><span class="n" style="--x:87.714%;--y:1.195%">T</span><span class="n" style="--x:92.931%;--y:1.195%">E</span><span class="n" style="--x:97.644%;--y:1.195%">O</span><span class="n" style="--x:2.608%;--y:6.151%">C</span><span class="n" style="--x:7.824%;--y:6.151%">L</span><span class="n" style="--x:12.995%;--y:6.151%">S</span><span class="n" style="--x:17.685%;--y:6.151%">G</span><span class="n" style="--x:22.924%;--y:6.151%">J</span><span class="n" style="--x:27.98%;--y:6.151%">L</span><span class="n" style="--x:33.036%;--y:6.151%">F</span><span class="n" style="--x:38.252%;--y:6.151%">S</span><span class="n" style="--x:43.468%;--y:6.151%">T</span><span class="n" style="--x:48.593%;--y:6.151%">C</span><span class="n" style="--x:53.283%;--y:6.151%">R</span><span class="n" style="--x:58.042%;--y:6.151%">R</span><span class="n" style="--x:62.777%;--y:6.151%">U</span><span class="a" style="--x:67.467%;--y:6.151%">A</span><span class="n" style="--x:72.157%;--y:6.151%">Y</span><span class="n" style="--x:76.87%;--y:6.151%">T</span><span class="n" style="--x:82.041%;--y:6.151%">R</span><span class="n" style="--x:87.714%;--y:6.151%">L</span><span class="n" style="--x:92.931%;--y:6.151%">T</span><span class="n" style="--x:97.644%;--y:6.151%">E</span><span class="n" style="--x:2.608%;--y:11.106%">C</span><span class="n" style="--x:7.824%;--y:11.106%">K</span><span class="a" style="--x:12.995%;--y:11.106%">D</span><span class="a" style="--x:17.685%;--y:11.106%">A</span><span class="a" style="--x:22.924%;--y:11.106%">Y</span><span class="a" style="--x:27.98%;--y:11.106%">S</span><span class="a" style="--x:33.036%;--y:11.106%">I</span><span class="a" style="--x:38.252%;--y:11.106%">X</span><span class="n" style="--x:43.468%;--y:11.106%">D</span><span class="n" style="--x:48.593%;--y:11.106%">E</span><span class="n" style="--x:53.283%;--y:11.106%">D</span><span class="n" style="--x:58.042%;--y:11.106%">B</span><span class="n" style="--x:62.777%;--y:11.106%">E</span><span class="n" style="--x:67.467%;--y:11.106%">Z</span><span class="a" style="--x:72.157%;--y:11.106%">S</span><span class="n" style="--x:76.87%;--y:11.106%">T</span><span class="n" style="--x:82.041%;--y:11.106%">T</span><span class="n" style="--x:87.714%;--y:11.106%">L</span><span class="n" style="--x:92.931%;--y:11.106%">N</span><span class="n" style="--x:97.644%;--y:11.106%">I</span><span class="n" style="--x:2.608%;--y:16.105%">S</span><span class="n" style="--x:7.824%;--y:16.105%">E</span><span class="n" style="--x:12.995%;--y:16.105%">S</span><span class="n" style="--x:17.685%;--y:16.105%">I</span><span class="n" style="--x:22.924%;--y:16.105%">A</span><span class="n" style="--x:27.98%;--y:16.105%">F</span><span class="n" style="--x:33.036%;--y:16.105%">W</span><span class="n" style="--x:38.252%;--y:16.105%">H</span><span class="n" style="--x:43.468%;--y:16.105%">I</span><span class="a" style="--x:48.593%;--y:16.105%">Y</span><span class="n" style="--x:53.283%;--y:16.105%">K</span><span class="n" style="--x:58.042%;--y:16.105%">B</span><span class="n" style="--x:62.777%;--y:16.105%">S</span><span class="n" style="--x:67.467%;--y:16.105%">Z</span><span class="n" style="--x:72.157%;--y:16.105%">U</span><span class="a" style="--x:76.87%;--y:16.105%">E</span><span class="n" style="--x:82.041%;--y:16.105%">Y</span><span class="n" style="--x:87.714%;--y:16.105%">M</span><span class="n" style="--x:92.931%;--y:16.105%">G</span><span class="n" style="--x:97.644%;--y:16.105%">B</span><span class="n" style="--x:2.608%;--y:21.061%">D</span><span class="n" style="--x:7.824%;--y:21.061%">T</span><span class="n" style="--x:12.995%;--y:21.061%">H</span><span class="n" style="--x:17.685%;--y:21.061%">H</span><span class="n" style="--x:22.924%;--y:21.061%">O</span><span class="n" style="--x:27.98%;--y:21.061%">L</span><span class="n" style="--x:33.036%;--y:21.061%">R</span><span class="n" style="--x:38.252%;--y:21.061%">S</span><span class="a" style="--x:43.468%;--y:21.061%">W</span><span class="a" style="--x:48.593%;--y:21.061%">O</span><span class="a" style="--x:53.283%;--y:21.061%">N</span><span class="a" style="--x:58.042%;--y:21.061%">P</span><span class="a" style="--x:62.777%;--y:21.061%">I</span><span class="a" style="--x:67.467%;--y:21.061%">L</span><span class="n" style="--x:72.157%;--y:21.061%">U</span><span class="n" style="--x:76.87%;--y:21.061%">I</span><span class="n" style="--x:82.041%;--y:21.061%">B</span><span class="n" style="--x:87.714%;--y:21.061%">Q</span><span class="n" style="--x:92.931%;--y:21.061%">T</span><span class="n" style="--x:97.644%;--y:21.061%">T</span><span class="n" style="--x:2.608%;--y:26.103%">T</span><span class="a" style="--x:7.824%;--y:26.103%">Y</span><span class="n" style="--x:12.995%;--y:26.103%">T</span><span class="n" style="--x:17.685%;--y:26.103%">V</span><span class="n" style="--x:22.924%;--y:26.103%">N</span><span class="n" style="--x:27.98%;--y:26.103%">L</span><span class="n" style="--x:33.036%;--y:26.103%">V</span><span class="n" style="--x:38.252%;--y:26.103%">J</span><span class="n" style="--x:43.468%;--y:26.103%">Z</span><span class="a" style="--x:48.593%;--y:26.103%">U</span><span class="n" style="--x:53.283%;--y:26.103%">V</span><span class="n" style="--x:58.042%;--y:26.103%">H</span><span class="n" style="--x:62.777%;--y:26.103%">E</span><span class="n" style="--x:67.467%;--y:26.103%">E</span><span class="n" style="--x:72.157%;--y:26.103%">J</span><span class="n" style="--x:76.87%;--y:26.103%">N</span><span class="a" style="--x:82.041%;--y:26.103%">S</span><span class="n" style="--x:87.714%;--y:26.103%">E</span><span class="n" style="--x:92.931%;--y:26.103%">G</span><span class="n" style="--x:97.644%;--y:26.103%">R</span><span class="n" style="--x:2.608%;--y:31.058%">D</span><span class="n" style="--x:7.824%;--y:31.058%">T</span><span class="a" style="--x:12.995%;--y:31.058%">O</span><span class="n" style="--x:17.685%;--y:31.058%">U</span><span class="n" style="--x:22.924%;--y:31.058%">N</span><span class="n" style="--x:27.98%;--y:31.058%">R</span><span class="n" style="--x:33.036%;--y:31.058%">N</span><span class="n" style="--x:38.252%;--y:31.058%">R</span><span class="n" style="--x:43.468%;--y:31.058%">E</span><span class="a" style="--x:48.593%;--y:31.058%">N</span><span class="n" style="--x:53.283%;--y:31.058%">M</span><span class="n" style="--x:58.042%;--y:31.058%">L</span><span class="n" style="--x:62.777%;--y:31.058%">M</span><span class="n" style="--x:67.467%;--y:31.058%">Q</span><span class="n" style="--x:72.157%;--y:31.058%">C</span><span class="n" style="--x:76.87%;--y:31.058%">P</span><span class="a" style="--x:82.041%;--y:31.058%">C</span><span class="n" style="--x:87.714%;--y:31.058%">W</span><span class="n" style="--x:92.931%;--y:31.058%">P</span><span class="n" style="--x:97.644%;--y:31.058%">T</span><span class="n" style="--x:2.608%;--y:36.101%">T</span><span class="n" style="--x:7.824%;--y:36.101%">O</span><span class="n" style="--x:12.995%;--y:36.101%">Q</span><span class="a" style="--x:17.685%;--y:36.101%">U</span><span class="n" style="--x:22.924%;--y:36.101%">V</span><span class="n" style="--x:27.98%;--y:36.101%">E</span><span class="n" style="--x:33.036%;--y:36.101%">W</span><span class="n" style="--x:38.252%;--y:36.101%">I</span><span class="n" style="--x:43.468%;--y:36.101%">P</span><span class="a" style="--x:48.593%;--y:36.101%">G</span><span class="n" style="--x:53.283%;--y:36.101%">N</span><span class="n" style="--x:58.042%;--y:36.101%">D</span><span class="n" style="--x:62.777%;--y:36.101%">N</span><span class="n" style="--x:67.467%;--y:36.101%">L</span><span class="n" style="--x:72.157%;--y:36.101%">C</span><span class="n" style="--x:76.87%;--y:36.101%">Y</span><span class="a" style="--x:82.041%;--y:36.101%">R</span><span class="n" style="--x:87.714%;--y:36.101%">V</span><span class="n" style="--x:92.931%;--y:36.101%">P</span><span class="n" style="--x:97.644%;--y:36.101%">D</span><span class="n" style="--x:2.608%;--y:41.187%">U</span><span class="n" style="--x:7.824%;--y:41.187%">Q</span><span class="n" style="--x:12.995%;--y:41.187%">I</span><span class="n" style="--x:17.685%;--y:41.187%">E</span><span class="a" style="--x:22.924%;--y:41.187%">N</span><span class="n" style="--x:27.98%;--y:41.187%">B</span><span class="n" style="--x:33.036%;--y:41.187%">R</span><span class="n" style="--x:38.252%;--y:41.187%">H</span><span class="n" style="--x:43.468%;--y:41.187%">E</span><span class="a" style="--x:48.593%;--y:41.187%">K</span><span class="n" style="--x:53.283%;--y:41.187%">H</span><span class="n" style="--x:58.042%;--y:41.187%">R</span><span class="n" style="--x:62.777%;--y:41.187%">B</span><span class="n" style="--x:67.467%;--y:41.187%">R</span><span class="n" style="--x:72.157%;--y:41.187%">M</span><span class="n" style="--x:76.87%;--y:41.187%">I</span><span class="a" style="--x:82.041%;--y:41.187%">E</span><span class="n" style="--x:87.714%;--y:41.187%">B</span><span class="n" style="--x:92.931%;--y:41.187%">E</span><span class="n" style="--x:97.644%;--y:41.187%">A</span><span class="n" style="--x:2.608%;--y:46.229%">A</span><span class="n" style="--x:7.824%;--y:46.229%">A</span><span class="n" style="--x:12.995%;--y:46.229%">O</span><span class="n" style="--x:17.685%;--y:46.229%">P</span><span class="n" style="--x:22.924%;--y:46.229%">R</span><span class="a" style="--x:27.98%;--y:46.229%">G</span><span class="n" style="--x:33.036%;--y:46.229%">E</span><span class="n" style="--x:38.252%;--y:46.229%">X</span><span class="n" style="--x:43.468%;--y:46.229%">J</span><span class="n" style="--x:48.593%;--y:46.229%">I</span><span class="n" style="--x:53.283%;--y:46.229%">E</span><span class="n" style="--x:58.042%;--y:46.229%">G</span><span class="n" style="--x:62.777%;--y:46.229%">E</span><span class="n" style="--x:67.467%;--y:46.229%">F</span><span class="n" style="--x:72.157%;--y:46.229%">R</span><span class="n" style="--x:76.87%;--y:46.229%">H</span><span class="a" style="--x:82.041%;--y:46.229%">E</span><span class="n" style="--x:87.714%;--y:46.229%">D</span><span class="n" style="--x:92.931%;--y:46.229%">M</span><span class="n" style="--x:97.644%;--y:46.229%">O</span><span class="n" style="--x:2.608%;--y:51.185%">O</span><span class="n" style="--x:7.824%;--y:51.185%">I</span><span class="n" style="--x:12.995%;--y:51.185%">Z</span><span class="a" style="--x:17.685%;--y:51.185%">D</span><span class="a" style="--x:22.924%;--y:51.185%">E</span><span class="a" style="--x:27.98%;--y:51.185%">C</span><span class="a" style="--x:33.036%;--y:51.185%">E</span><span class="a" style="--x:38.252%;--y:51.185%">M</span><span class="a" style="--x:43.468%;--y:51.185%">B</span><span class="a" style="--x:48.593%;--y:51.185%">E</span><span class="a" style="--x:53.283%;--y:51.185%">R</span><span class="n" style="--x:58.042%;--y:51.185%">Z</span><span class="a" style="--x:62.777%;--y:51.185%">O</span><span class="a" style="--x:67.467%;--y:51.185%">N</span><span class="a" style="--x:72.157%;--y:51.185%">L</span><span class="a" style="--x:76.87%;--y:51.185%">I</span><span class="a" style="--x:82.041%;--y:51.185%">N</span><span class="a" style="--x:87.714%;--y:51.185%">E</span><span class="n" style="--x:92.931%;--y:51.185%">X</span><span class="n" style="--x:97.644%;--y:51.185%">A</span><span class="n" style="--x:2.608%;--y:56.14%">E</span><span class="n" style="--x:7.824%;--y:56.14%">E</span><span class="n" style="--x:12.995%;--y:56.14%">E</span><span class="n" style="--x:17.685%;--y:56.14%">U</span><span class="n" style="--x:22.924%;--y:56.14%">Y</span><span class="n" style="--x:27.98%;--y:56.14%">U</span><span class="n" style="--x:33.036%;--y:56.14%">I</span><span class="a" style="--x:38.252%;--y:56.14%">S</span><span class="n" style="--x:43.468%;--y:56.14%">Q</span><span class="n" style="--x:48.593%;--y:56.14%">K</span><span class="n" style="--x:53.283%;--y:56.14%">C</span><span class="n" style="--x:58.042%;--y:56.14%">V</span><span class="n" style="--x:62.777%;--y:56.14%">X</span><span class="n" style="--x:67.467%;--y:56.14%">Q</span><span class="n" style="--x:72.157%;--y:56.14%">U</span><span class="n" style="--x:76.87%;--y:56.14%">Q</span><span class="a" style="--x:82.041%;--y:56.14%">I</span><span class="n" style="--x:87.714%;--y:56.14%">H</span><span class="n" style="--x:92.931%;--y:56.14%">R</span><span class="n" style="--x:97.644%;--y:56.14%">C</span><span class="n" style="--x:2.608%;--y:61.182%">S</span><span class="n" style="--x:7.824%;--y:61.182%">V</span><span class="a" style="--x:12.995%;--y:61.182%">U</span><span class="n" style="--x:17.685%;--y:61.182%">T</span><span class="n" style="--x:22.924%;--y:61.182%">M</span><span class="n" style="--x:27.98%;--y:61.182%">I</span><span class="n" style="--x:33.036%;--y:61.182%">E</span><span class="n" style="--x:38.252%;--y:61.182%">C</span><span class="a" style="--x:43.468%;--y:61.182%">T</span><span class="n" style="--x:48.593%;--y:61.182%">J</span><span class="n" style="--x:53.283%;--y:61.182%">I</span><span class="a" style="--x:58.042%;--y:61.182%">S</span><span class="n" style="--x:62.777%;--y:61.182%">N</span><span class="n" style="--x:67.467%;--y:61.182%">L</span><span class="n" style="--x:72.157%;--y:61.182%">A</span><span class="n" style="--x:76.87%;--y:61.182%">U</span><span class="a" style="--x:82.041%;--y:61.182%">N</span><span class="n" style="--x:87.714%;--y:61.182%">H</span><span class="n" style="--x:92.931%;--y:61.182%">O</span><span class="n" style="--x:97.644%;--y:61.182%">L</span><span class="n" style="--x:2.608%;--y:66.181%">M</span><span class="n" style="--x:7.824%;--y:66.181%">T</span><span class="n" style="--x:12.995%;--y:66.181%">P</span><span class="a" style="--x:17.685%;--y:66.181%">N</span><span class="n" style="--x:22.924%;--y:66.181%">T</span><span class="n" style="--x:27.98%;--y:66.181%">G</span><span class="n" style="--x:33.036%;--y:66.181%">A</span><span class="n" style="--x:38.252%;--y:66.181%">A</span><span class="n" style="--x:43.468%;--y:66.181%">L</span><span class="n" style="--x:48.593%;--y:66.181%">J</span><span class="n" style="--x:53.283%;--y:66.181%">L</span><span class="a" style="--x:58.042%;--y:66.181%">E</span><span class="n" style="--x:62.777%;--y:66.181%">Q</span><span class="a" style="--x:67.467%;--y:66.181%">P</span><span class="n" style="--x:72.157%;--y:66.181%">A</span><span class="n" style="--x:76.87%;--y:66.181%">K</span><span class="a" style="--x:82.041%;--y:66.181%">G</span><span class="n" style="--x:87.714%;--y:66.181%">C</span><span class="n" style="--x:92.931%;--y:66.181%">G</span><span class="n" style="--x:97.644%;--y:66.181%">S</span><span class="n" style="--x:2.608%;--y:71.224%">R</span><span class="n" style="--x:7.824%;--y:71.224%">C</span><span class="n" style="--x:12.995%;--y:71.224%">N</span><span class="n" style="--x:17.685%;--y:71.224%">J</span><span class="a" style="--x:22.924%;--y:71.224%">P</span><span class="n" style="--x:27.98%;--y:71.224%">E</span><span class="n" style="--x:33.036%;--y:71.224%">Q</span><span class="n" style="--x:38.252%;--y:71.224%">O</span><span class="n" style="--x:43.468%;--y:71.224%">S</span><span class="n" style="--x:48.593%;--y:71.224%">C</span><span class="n" style="--x:53.283%;--y:71.224%">U</span><span class="a" style="--x:58.042%;--y:71.224%">V</span><span class="n" style="--x:62.777%;--y:71.224%">U</span><span class="n" style="--x:67.467%;--y:71.224%">I</span><span class="a" style="--x:72.157%;--y:71.224%">I</span><span class="n" style="--x:76.87%;--y:71.224%">K</span><span class="n" style="--x:82.041%;--y:71.224%">Q</span><span class="n" style="--x:87.714%;--y:71.224%">N</span><span class="n" style="--x:92.931%;--y:71.224%">D</span><span class="n" style="--x:97.644%;--y:71.224%">O</span><span class="n" style="--x:2.608%;--y:76.266%">M</span><span class="n" style="--x:7.824%;--y:76.266%">Z</span><span class="n" style="--x:12.995%;--y:76.266%">A</span><span class="n" style="--x:17.685%;--y:76.266%">N</span><span class="n" style="--x:22.924%;--y:76.266%">B</span><span class="a" style="--x:27.98%;--y:76.266%">I</span><span class="n" style="--x:33.036%;--y:76.266%">H</span><span class="n" style="--x:38.252%;--y:76.266%">I</span><span class="n" style="--x:43.468%;--y:76.266%">Y</span><span class="n" style="--x:48.593%;--y:76.266%">O</span><span class="n" style="--x:53.283%;--y:76.266%">I</span><span class="a" style="--x:58.042%;--y:76.266%">E</span><span class="n" style="--x:62.777%;--y:76.266%">F</span><span class="n" style="--x:67.467%;--y:76.266%">I</span><span class="n" style="--x:72.157%;--y:76.266%">I</span><span class="a" style="--x:76.87%;--y:76.266%">A</span><span class="n" style="--x:82.041%;--y:76.266%">Z</span><span class="n" style="--x:87.714%;--y:76.266%">V</span><span class="n" style="--x:92.931%;--y:76.266%">D</span><span class="n" style="--x:97.644%;--y:76.266%">O</span><span class="n" style="--x:2.608%;--y:81.221%">E</span><span class="n" style="--x:7.824%;--y:81.221%">S</span><span class="n" style="--x:12.995%;--y:81.221%">A</span><span class="n" style="--x:17.685%;--y:81.221%">K</span><span class="n" style="--x:22.924%;--y:81.221%">R</span><span class="n" style="--x:27.98%;--y:81.221%">B</span><span class="a" style="--x:33.036%;--y:81.221%">L</span><span class="n" style="--x:38.252%;--y:81.221%">P</span><span class="n" style="--x:43.468%;--y:81.221%">X</span><span class="n" style="--x:48.593%;--y:81.221%">U</span><span class="n" style="--x:53.283%;--y:81.221%">Q</span><span class="a" style="--x:58.042%;--y:81.221%">N</span><span class="n" style="--x:62.777%;--y:81.221%">T</span><span class="n" style="--x:67.467%;--y:81.221%">E</span><span class="n" style="--x:72.157%;--y:81.221%">R</span><span class="n" style="--x:76.87%;--y:81.221%">Q</span><span class="a" style="--x:82.041%;--y:81.221%">N</span><span class="n" style="--x:87.714%;--y:81.221%">X</span><span class="n" style="--x:92.931%;--y:81.221%">I</span><span class="n" style="--x:97.644%;--y:81.221%">O</span><span class="n" style="--x:2.608%;--y:86.264%">E</span><span class="n" style="--x:7.824%;--y:86.264%">A</span><span class="n" style="--x:12.995%;--y:86.264%">D</span><span class="n" style="--x:17.685%;--y:86.264%">N</span><span class="n" style="--x:22.924%;--y:86.264%">M</span><span class="n" style="--x:27.98%;--y:86.264%">N</span><span class="n" style="--x:33.036%;--y:86.264%">G</span><span class="a" style="--x:38.252%;--y:86.264%">T</span><span class="a" style="--x:43.468%;--y:86.264%">W</span><span class="a" style="--x:48.593%;--y:86.264%">E</span><span class="a" style="--x:53.283%;--y:86.264%">N</span><span class="a" style="--x:58.042%;--y:86.264%">T</span><span class="a" style="--x:62.777%;--y:86.264%">Y</span><span class="n" style="--x:67.467%;--y:86.264%">H</span><span class="n" style="--x:72.157%;--y:86.264%">G</span><span class="n" style="--x:76.87%;--y:86.264%">N</span><span class="n" style="--x:82.041%;--y:86.264%">D</span><span class="a" style="--x:87.714%;--y:86.264%">O</span><span class="n" style="--x:92.931%;--y:86.264%">O</span><span class="n" style="--x:97.644%;--y:86.264%">S</span><span class="n" style="--x:2.608%;--y:91.263%">E</span><span class="n" style="--x:7.824%;--y:91.263%">A</span><span class="n" style="--x:12.995%;--y:91.263%">Z</span><span class="n" style="--x:17.685%;--y:91.263%">L</span><span class="n" style="--x:22.924%;--y:91.263%">P</span><span class="n" style="--x:27.98%;--y:91.263%">S</span><span class="n" style="--x:33.036%;--y:91.263%">Y</span><span class="n" style="--x:38.252%;--y:91.263%">E</span><span class="a" style="--x:43.468%;--y:91.263%">E</span><span class="n" style="--x:48.593%;--y:91.263%">R</span><span class="n" style="--x:53.283%;--y:91.263%">N</span><span class="a" style="--x:58.042%;--y:91.263%">H</span><span class="n" style="--x:62.777%;--y:91.263%">H</span><span class="n" style="--x:67.467%;--y:91.263%">O</span><span class="n" style="--x:72.157%;--y:91.263%">S</span><span class="n" style="--x:76.87%;--y:91.263%">S</span><span class="n" style="--x:82.041%;--y:91.263%">D</span><span class="n" style="--x:87.714%;--y:91.263%">S</span><span class="n" style="--x:92.931%;--y:91.263%">F</span><span class="n" style="--x:97.644%;--y:91.263%">O</span><span class="n" style="--x:2.608%;--y:96.218%">A</span><span class="n" style="--x:7.824%;--y:96.218%">T</span><span class="n" style="--x:12.995%;--y:96.218%">F</span><span class="n" style="--x:17.685%;--y:96.218%">N</span><span class="n" style="--x:22.924%;--y:96.218%">T</span><span class="n" style="--x:27.98%;--y:96.218%">I</span><span class="n" style="--x:33.036%;--y:96.218%">O</span><span class="n" style="--x:38.252%;--y:96.218%">I</span><span class="n" style="--x:43.468%;--y:96.218%">G</span><span class="a" style="--x:48.593%;--y:96.218%">D</span><span class="n" style="--x:53.283%;--y:96.218%">O</span><span class="n" style="--x:58.042%;--y:96.218%">I</span><span class="n" style="--x:62.777%;--y:96.218%">E</span><span class="n" style="--x:67.467%;--y:96.218%">S</span><span class="n" style="--x:72.157%;--y:96.218%">O</span><span class="n" style="--x:76.87%;--y:96.218%">G</span><span class="n" style="--x:82.041%;--y:96.218%">W</span><span class="n" style="--x:87.714%;--y:96.218%">C</span><span class="n" style="--x:92.931%;--y:96.218%">S</span><span class="n" style="--x:97.644%;--y:96.218%">O</span><svg viewBox="0 0 2185.5 2300.5" preserveAspectRatio="none"><line class="kl" x1="1062.0" y1="365.6" x2="1062.0" y2="1011.4"/><line class="kl" x1="917.2" y1="514.0" x2="1507.3" y2="514.0"/><line class="kl" x1="1339.2" y1="1207.0" x2="1949.8" y2="1207.0"/><line class="kl" x1="1793.0" y1="595.6" x2="1793.0" y2="1586.4"/><line class="kl" x1="353.7" y1="1207.0" x2="1197.3" y2="1207.0"/><line class="kl" x1="803.2" y1="2014.0" x2="1404.8" y2="2014.0"/><line class="kl" x1="1268.5" y1="1402.6" x2="1268.5" y2="2163.4"/><line class="kr" x1="251.2" y1="285.0" x2="868.8" y2="285.0"/><line class="kr" x1="1339.2" y1="22.6" x2="1712.8" y2="434.4"/><line class="kr" x1="1441.7" y1="1517.6" x2="1949.8" y2="2048.4"/><line class="kr" x1="138.2" y1="595.6" x2="982.8" y2="1471.4"/><line class="kr" x1="251.2" y1="1402.6" x2="1094.8" y2="2277.4"/></svg></div>
+</main>
+<script>
+{
+const CX=[57.0, 171.0, 284.0, 386.5, 501.0, 611.5, 722.0, 836.0, 950.0, 1062.0, 1164.5, 1268.5, 1372.0, 1474.5, 1577.0, 1680.0, 1793.0, 1917.0, 2031.0, 2134.0], CY=[57.0, 171.0, 285.0, 400.0, 514.0, 630.0, 744.0, 860.0, 977.0, 1093.0, 1207.0, 1321.0, 1437.0, 1552.0, 1668.0, 1784.0, 1898.0, 2014.0, 2129.0, 2243.0], PX=109.3, PY=114.6, RAD=43, EXT=24; /* EXT: how far a found capsule reaches past its end letters, kept clear of neighbouring letters */
+const grid=document.getElementById('grid'), marks=document.getElementById('marks'), key=document.getElementById('key');
+const spans=[...grid.querySelectorAll('span')], G=spans.map(e=>e.textContent);
+const items=[...document.querySelectorAll('.words li')], WORDS=items.map(li=>li.dataset.w);
+const found=new Set();
+const LEFT=[...document.querySelectorAll('.w1 li')].map(li=>li.dataset.w);
+const NS='http://www.w3.org/2000/svg', poster=document.querySelector('.poster');
+let sel=[], dragging=false, dragStart=-1, moved=false, onCell=false;
+
+/* capsule: one rounded stroke from first to last selected letter */
+function cap(a,b,cls,ext=0){
+  const l=document.createElementNS(NS,'line');
+  let x1=CX[a%20],y1=CY[a/20|0],x2=CX[b%20],y2=CY[b/20|0];
+  const len=Math.hypot(x2-x1,y2-y1);
+  if(ext&&len){const ux=(x2-x1)/len*ext,uy=(y2-y1)/len*ext;x1-=ux;y1-=uy;x2+=ux;y2+=uy;}
+  l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+  l.setAttribute('class',cls);return l;
+}
+function draw(){
+  marks.querySelector('.cur')?.remove();
+  if(sel.length===1){
+    const c=document.createElementNS(NS,'circle'),i=sel[0];
+    c.setAttribute('cx',CX[i%20]);c.setAttribute('cy',CY[i/20|0]);c.setAttribute('r',RAD);c.setAttribute('class','cur');
+    marks.append(c);
+  }else if(sel.length)marks.append(cap(sel[0],sel[sel.length-1],'cur'));
+}
+function clear(){sel=[];draw();}
+
+/* wrong-answer sound (Web Audio, no file) */
+let ac;
+function actx(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac;}
+/* pencil strokes while dragging: one stroke per letter added; quick drags use the "fast" recording, slow drags the "slow" one.
+   Each file is a strip of 8 single strokes cut from the attached recordings: [start, length] in seconds */
+const PENCIL={fast:{src:'sounds/pencil-fast.mp3',cuts:[[0, 0.202], [0.262, 0.229], [0.551, 0.131], [0.742, 0.253], [1.054, 0.158], [1.273, 0.295], [1.628, 0.263], [1.95, 0.131]]},slow:{src:'sounds/pencil-slow.mp3',cuts:[[0, 0.131], [0.191, 0.195], [0.446, 0.173], [0.679, 0.217], [0.956, 0.11], [1.126, 0.109], [1.295, 0.12], [1.475, 0.14]]}};
+const MP3_PAD=.024; /* encoder delay at the start of an mp3 */
+let pencilBuf=null,pencilSrc=null,pencilLast=-1,stepAt=0;
+function loadPencil(){
+  if(pencilBuf)return;
+  pencilBuf={};
+  const ac=actx();
+  Object.entries(PENCIL).forEach(([k,v])=>fetch(v.src).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(buf=>{pencilBuf[k]=buf}).catch(()=>{}));
+}
+function pencil(){
+  const now=performance.now(), kind=now-stepAt<120?'fast':'slow'; stepAt=now;
+  const buf=pencilBuf&&pencilBuf[kind]; if(!buf)return;
+  try{
+    const ac=actx(), cuts=PENCIL[kind].cuts;
+    let i;do{i=Math.random()*cuts.length|0}while(i===pencilLast&&cuts.length>1);pencilLast=i;
+    if(pencilSrc){try{pencilSrc.stop()}catch(e){}}
+    const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.8;
+    src.buffer=buf;src.connect(g).connect(ac.destination);src.start(0,cuts[i][0]+MP3_PAD,cuts[i][1]);pencilSrc=src;
+  }catch(e){}
+}
+/* correct-answer sound: short rising two-note chime */
+function chime(){
+  try{
+    const ac=actx(),t=ac.currentTime;
+    [[784,0],[1175,.09]].forEach(([f,d])=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine';o.frequency.setValueAtTime(f,t+d);
+      g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.12,t+d+.012);g.gain.exponentialRampToValueAtTime(.001,t+d+.35);
+      o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+.36);
+    });
+  }catch(e){}
+}
+function buzz(){
+  try{
+    const ac=actx(),t=ac.currentTime;
+    [0,.09].forEach((d,k)=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='square';o.frequency.setValueAtTime(k?150:190,t+d);
+      g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.08,t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.09);
+      o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+.1);
+    });
+  }catch(e){}
+}
+function miss(){
+  const els=[...sel.map(i=>spans[i]),marks.querySelector('.cur')].filter(Boolean);
+  els.forEach(el=>{el.classList.remove('shake');void el.getBoundingClientRect();el.classList.add('shake');
+    el.addEventListener('animationend',()=>el.classList.remove('shake'),{once:true});});
+  buzz();
+}
+
+function cellAt(e){
+  const b=grid.getBoundingClientRect(), sx=b.width/2185.5, sy=b.height/2300.5;
+  const x=(e.clientX-b.left)/sx, y=(e.clientY-b.top)/sy;
+  let c=-1,r=-1,dc=1e9,dr=1e9;
+  CX.forEach((v,i)=>{const d=Math.abs(v-x);if(d<dc){dc=d;c=i}});
+  CY.forEach((v,i)=>{const d=Math.abs(v-y);if(d<dr){dr=d;r=i}});
+  return (Math.hypot(dc,dr)<=RAD*1.15)?r*20+c:-1;
+}
+function path(a,b){
+  const r1=a/20|0,c1=a%20,r2=b/20|0,c2=b%20,dr=r2-r1,dc=c2-c1;
+  if(dr&&dc&&Math.abs(dr)!==Math.abs(dc))return null;
+  const n=Math.max(Math.abs(dr),Math.abs(dc)),sr=Math.sign(dr),sc=Math.sign(dc),out=[];
+  for(let k=0;k<=n;k++)out.push((r1+sr*k)*20+c1+sc*k);
+  return out;
+}
+const str=()=>sel.map(i=>G[i]).join('');
+const open=()=>WORDS.filter(w=>!found.has(w));
+/* returns 'hit' | 'ok' (still a possible word) | 'miss' */
+function judge(final){
+  const fw=str(), bw=[...fw].reverse().join('');
+  let idx=WORDS.indexOf(fw); if(idx<0||found.has(fw))idx=WORDS.indexOf(bw);
+  const w=WORDS[idx];
+  if(idx>-1&&!found.has(w)){
+    found.add(w);items[idx].classList.add('found');
+    const c=cap(sel[0],sel[sel.length-1],LEFT.includes(w)?'done-l':'done-r',EXT);c.dataset.w=w;
+    marks.insertBefore(c,marks.firstChild);
+    chime();
+    if(found.size===WORDS.length){grid.classList.add('complete');poster.classList.add('complete');}
+    sel=[];draw();return 'hit';
+  }
+  if(!final&&open().some(x=>x.startsWith(fw)||[...x].reverse().join('').startsWith(fw)))return 'ok';
+  miss();return 'miss';
+}
+function tap(i){
+  const last=sel[sel.length-1];
+  if(i===last){sel.pop();return draw();}
+  if(sel.length){
+    const p=path(last,i), dir=sel.length>1?sel[1]-sel[0]:null;
+    if(p&&p.length===2&&(dir===null||i-last===dir)&&!sel.includes(i)){sel.push(i);draw();return judge(false);}
+  }
+  sel=[i];draw();judge(false);
+}
+/* drag: starting on the last selected letter continues the selection in the same line;
+   dragging back shortens it; any other start (or a turn) begins a new selection */
+let base=null;
+grid.addEventListener('pointerdown',e=>{
+  const i=cellAt(e); onCell=i>=0; if(!onCell)return;
+  if(e.pointerType==='touch'){tap(i);return;}
+  loadPencil();stepAt=0;
+  dragging=true;moved=false;dragStart=i;
+  base=(sel.length&&i===sel[sel.length-1])?sel.slice():null;
+  grid.setPointerCapture(e.pointerId);
+});
+grid.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const i=cellAt(e); if(i<0||(!moved&&i===dragStart))return;
+  let p=null;
+  if(base){
+    const q=path(base[0],i);
+    const sameLine=q&&(base.length<2||q.length<2||q[1]-q[0]===base[1]-base[0]);
+    if(sameLine)p=q;
+  }
+  if(!p)p=path(dragStart,i);
+  if(!p)return;
+  const grew=p.length!==sel.length||p[p.length-1]!==sel[sel.length-1];
+  moved=true;sel=p;draw();
+  if(grew)pencil();
+});
+grid.addEventListener('pointerup',()=>{
+  if(!dragging)return; dragging=false;
+  if(!moved){tap(dragStart);return;}
+  judge(false);
+});
+grid.addEventListener('pointercancel',()=>{dragging=false});
+/* empty space anywhere (incl. gaps between letters) or Esc clears the selection */
+document.addEventListener('pointerdown',e=>{
+  if(grid.contains(e.target)&&cellAt(e)>=0)return;
+  if(sel.length)clear();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')clear();});
+/* click a found word in the Word List to undo it */
+items.forEach(li=>li.addEventListener('click',()=>{
+  const w=li.dataset.w; if(!found.has(w))return;
+  found.delete(w);li.classList.remove('found');
+  marks.querySelector(`line[data-w="${w}"]`)?.remove();
+  grid.classList.remove('complete');poster.classList.remove('complete');
+}));
+
+key.addEventListener('click',()=>{if(!matchMedia('(hover:hover)').matches)key.classList.toggle('on')});
+/* How-to-play popup: opens on load, closes with START, ×, Esc or a click outside; "?" reopens it */
+const howto=document.getElementById('howto');
+const card=howto.querySelector('.card'), helpBtn=document.getElementById('help');
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* popup settles out of / back into the middle of the screen */
+function toHelp(){
+  return [
+    {transform:'scale(1)',filter:'blur(0px)',opacity:1},
+    {transform:'scale(.86)',filter:'blur(8px)',opacity:0}
+  ];
+}
+/* UI sounds: bubble ("?" and START), click (closing with ×, Esc or outside) */
+const sfx={click:new Audio('sounds/click.wav'),bubble:new Audio('sounds/bubble.mp3')};
+Object.values(sfx).forEach(a=>{a.preload='auto';a.volume=.8});
+const play=k=>{try{const a=sfx[k];a.currentTime=0;a.play().catch(()=>{})}catch(e){}};
+let busy=false;
+const openHowto=()=>{
+  if(howto.open)return;
+  try{howto.showModal()}catch(e){howto.setAttribute('open','')}
+  if(still()||!card.animate)return;
+  card.animate(toHelp().reverse(),{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+};
+const closeHowto=()=>{
+  if(busy||!howto.open)return;
+  const done=()=>{busy=false;howto.classList.remove('closing');howto.close?howto.close():howto.removeAttribute('open');};
+  if(still()||!card.animate)return done();
+  busy=true;howto.classList.add('closing');
+  const a=card.animate(toHelp(),{duration:380,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+  a.onfinish=()=>{done();a.cancel();};
+};
+howto.addEventListener('cancel',e=>{e.preventDefault();if(!busy){play('click');closeHowto();}});
+document.getElementById('help').addEventListener('click',()=>{play('bubble');openHowto()});
+document.getElementById('howto-start').addEventListener('click',()=>{if(busy)return;play('bubble');closeHowto()});
+document.getElementById('howto-x').addEventListener('click',()=>{if(busy)return;play('click');closeHowto()});
+howto.addEventListener('click',e=>{if(!e.target.closest('.card')&&!busy){play('click');closeHowto()}});
+/* language toggle (remembered on this device) */
+const setLang=l=>{
+  howto.querySelector('.t-en').hidden=l!=='en';howto.querySelector('.t-ko').hidden=l!=='ko';
+  howto.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  howto.setAttribute('aria-labelledby',l==='ko'?'howto-title-ko':'howto-title');
+  try{localStorage.setItem('ws-lang',l)}catch(e){}
+};
+howto.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+let saved='ko';try{saved=localStorage.getItem('ws-lang')||'ko'}catch(e){}
+setLang(saved);
+loadPencil();
+openHowto();
+
+}
+</script>
+</body>
+</html>
