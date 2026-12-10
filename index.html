@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>YOUNG K, WONPIL — Word Search Puzzles (pencil sound)</title>
+<title>YOUNG K, WONPIL — Word Search Puzzles</title>
 <meta name="claude:search" content="The Young K, Wonpil word search poster rebuilt as a live HTML page with real text set in DIN 2014. Hovering or tapping the 20 by 20 letter grid keeps the answer words black and fades the other letters. Includes the word list and a small answer key with red strike lines; stacks into one column on phones.">
 <link rel="stylesheet" href="https://use.typekit.net/wiw8fde.css">
 <style>
@@ -30,7 +30,7 @@ h2{top:calc(926*var(--u));font-size:calc(104*var(--u));font-weight:700}
 .grid{left:calc(var(--l)*var(--u));top:calc(var(--t)*var(--u));width:calc(var(--w)*var(--u));aspect-ratio:var(--w)/var(--h);container-type:inline-size;user-select:none;-webkit-user-select:none}
 .grid span{position:absolute;left:var(--x);top:var(--y);transform:translateX(-50%);font-size:calc(var(--fs) * 100cqw / var(--w));font-weight:400;line-height:1;text-box:trim-both cap alphabetic;transition:opacity .35s ease}
 /* Main puzzle: pick letters to build words */
-.main{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.main{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none}
 .main svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .main line{stroke-linecap:round;stroke-width:86}
 .main .cur{stroke:var(--ink);stroke-opacity:.12}
@@ -77,11 +77,11 @@ h2{top:calc(926*var(--u));font-size:calc(104*var(--u));font-weight:700}
   .rules span{white-space:normal}
   .poster>.grid{position:relative;left:auto;top:auto}
   .main{width:100%;margin-top:10vw}
-  .foot{display:grid;grid-template-columns:auto auto;column-gap:10vw;row-gap:5vw;justify-content:center;width:100%;margin-top:12vw}
+  .foot{display:grid;grid-template-columns:auto auto;column-gap:10vw;row-gap:5vw;justify-content:center;width:100%;margin-top:24vw}
   .label{font-size:5vw}
   .words{font-size:max(13px,3.8vw);gap:3vw}
   .answer{width:78%;margin-top:6vw}
-  .foot-a{margin-top:10vw}
+  .foot-a{margin-top:20vw}
 }
 @media (min-width:641px){.foot,.foot-a{display:contents}}
 
@@ -147,7 +147,7 @@ html{scrollbar-width:thin;scrollbar-color:rgb(0 0 0/.22) transparent}
         <li><span><b>Keep going.</b> Let go mid-word and drag on from the last letter to continue. Drag back to shorten. Tap the last letter to remove it.</span></li>
         <li><span><b>Clear.</b> Tap any empty space or press <b>Esc</b> to clear your selection.</span></li>
         <li><span><b>Check.</b> A correct word stays marked <span class="pill" style="background:rgb(233 51 97/.3)"></span><span class="pill" style="background:rgb(0 132 193/.12)"></span> and is highlighted in the Word List. A wrong word shakes. Click a found word in the Word List to undo it.</span></li>
-        <li><span><b>Stuck?</b> Hover over the Answer key (tap it on mobile) to reveal the answers.</span></li>
+        <li><span><b>Stuck?</b> Hover over the Answer key to reveal the answers. On mobile, tap the Answer key to show them and tap again to hide them.</span></li>
       </ol>
     </div>
     <div class="t-ko" lang="ko">
@@ -158,7 +158,7 @@ html{scrollbar-width:thin;scrollbar-color:rgb(0 0 0/.22) transparent}
         <li><span><b>이어서 선택</b> 중간에 손을 떼도 마지막 글자에서 다시 드래그하면 이어져요. 되돌아 드래그하면 선택이 줄어들고, 마지막 글자를 누르면 그 글자가 취소돼요.</span></li>
         <li><span><b>선택 해제</b> 빈 공간을 누르거나 <b>Esc</b> 키를 누르면 선택이 모두 지워져요.</span></li>
         <li><span><b>정답 확인</b> 맞힌 단어는 <span class="pill" style="background:rgb(233 51 97/.3)"></span><span class="pill" style="background:rgb(0 132 193/.12)"></span> 색으로 표시되고 Word List에 형광펜이 칠해져요. 틀리면 글자가 흔들려요. Word List에서 맞힌 단어를 누르면 해제돼요.</span></li>
-        <li><span><b>막힐 때</b> 아래 Answer 정답지에 마우스를 올리면(모바일은 탭) 정답이 보여요.</span></li>
+        <li><span><b>막힐 때</b> 아래 Answer 정답지에 마우스를 올리면 정답이 보여요. 모바일에서는 정답지를 탭해야 정답이 보이고, 한 번 더 탭하면 다시 가려져요.</span></li>
       </ol>
     </div>
     <button class="start" id="howto-start" type="button">START</button>
@@ -221,7 +221,7 @@ function clear(){sel=[];draw();}
 let ac;
 function actx(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac;}
 /* pencil strokes while dragging: one stroke per letter added; quick drags use the "fast" recording, slow drags the "slow" one.
-   Each file is a strip of 8 single strokes cut from the attached recordings: [start, length] in seconds */
+   Each file is a strip of 8 single strokes cut from the supplied recordings: [start, length] in seconds */
 const PENCIL={fast:{src:'sounds/pencil-fast.mp3',cuts:[[0, 0.202], [0.262, 0.229], [0.551, 0.131], [0.742, 0.253], [1.054, 0.158], [1.273, 0.295], [1.628, 0.263], [1.95, 0.131]]},slow:{src:'sounds/pencil-slow.mp3',cuts:[[0, 0.131], [0.191, 0.195], [0.446, 0.173], [0.679, 0.217], [0.956, 0.11], [1.126, 0.109], [1.295, 0.12], [1.475, 0.14]]}};
 const MP3_PAD=.024; /* encoder delay at the start of an mp3 */
 let pencilBuf=null,pencilSrc=null,pencilLast=-1,stepAt=0;
@@ -319,7 +319,6 @@ function tap(i){
 let base=null;
 grid.addEventListener('pointerdown',e=>{
   const i=cellAt(e); onCell=i>=0; if(!onCell)return;
-  if(e.pointerType==='touch'){tap(i);return;}
   loadPencil();stepAt=0;
   dragging=true;moved=false;dragStart=i;
   base=(sel.length&&i===sel[sel.length-1])?sel.slice():null;
